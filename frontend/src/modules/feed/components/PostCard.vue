@@ -251,5 +251,12 @@ async function saveEdit(): Promise<void> {
       @confirm="onConfirmDelete"
       @cancel="confirmingDelete = false"
     />
+
+    <ReportDialog
+      :open="showReportDialog"
+      type="post"
+      :id="post.id"
+      @update:open="showReportDialog = $event"
+    />
   </article>
 </template>
