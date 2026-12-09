@@ -59,6 +59,8 @@ services:
         source: /*
         destination: /index.html
     envVars:
+      - key: VITE_SITE_URL
+        value: https://frontend-95pq.onrender.com
       - key: VITE_API_BASE_URL
         sync: false
       - key: VITE_PUSHER_KEY

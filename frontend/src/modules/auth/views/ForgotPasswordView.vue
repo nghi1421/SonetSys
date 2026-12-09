@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import axios from 'axios'
 import AppAlert from '@/shared/components/ui/AppAlert.vue'
+import AppBrand from '@/shared/components/ui/AppBrand.vue'
 import AppButton from '@/shared/components/ui/AppButton.vue'
 import AppInput from '@/shared/components/ui/AppInput.vue'
 import type { ValidationErrorMeta } from '@/shared/api/types'
@@ -43,9 +44,8 @@ async function onSubmit(): Promise<void> {
   <div class="flex min-h-screen items-center justify-center px-4">
     <div class="w-full max-w-sm space-y-6">
       <div class="text-center">
-        <h1
- class="bg-gradient-to-r from-cyber-neon-cyan via-cyber-neon-indigo to-cyber-neon-pink bg-clip-text text-sm font-bold text-transparent"
-        >
+        <AppBrand />
+        <h1 class="mt-6 text-base font-semibold text-cyber-text">
           {{ t('auth.forgotPassword.title') }}
         </h1>
  <p class="mt-1 text-xs text-cyber-muted">{{ t('auth.forgotPassword.subtitle') }}</p>
