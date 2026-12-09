@@ -15,6 +15,8 @@ final class DemoSocialGraphStep
 
     private const MAX_FOLLOWING = 16;
 
+    public const DEMO_FRIEND_COUNT = 8;
+
     public function __construct(
         private readonly FollowService $follows,
     ) {}
@@ -39,7 +41,28 @@ final class DemoSocialGraphStep
             }
         }
 
+        $this->befriendDemoUser($ids);
+
         return $this->mutualPairsAmong($ids);
+    }
+
+    private function befriendDemoUser(array $ids): void
+    {
+        $demoId = User::query()->where('email', config('demo.user.email'))->value('id');
+
+        if ($demoId === null) {
+            return;
+        }
+
+        $friendIds = collect($ids)
+            ->reject(fn (int $id) => $id === $demoId)
+            ->shuffle()
+            ->take(self::DEMO_FRIEND_COUNT);
+
+        foreach ($friendIds as $friendId) {
+            $this->follows->follow($demoId, $friendId);
+            $this->follows->follow($friendId, $demoId);
+        }
     }
 
     /**

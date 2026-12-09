@@ -36,6 +36,10 @@ const canShowFollowActions = computed(
   () => !followStore.profile?.is_blocked && !followStore.profile?.is_blocked_by,
 )
 
+const canMessage = computed(
+  () => Boolean(followStore.profile?.is_following && followStore.profile?.is_followed_by),
+)
+
 const avatarInput = ref<HTMLInputElement | null>(null)
 const coverInput = ref<HTMLInputElement | null>(null)
 const avatarUploading = ref(false)
@@ -287,10 +291,11 @@ watch(userId, load)
             <div class="flex items-center gap-2">
               <template v-if="canShowFollowActions">
                 <AppButton
-                  v-if="followStore.profile.is_following && followStore.profile.is_followed_by"
                   :label="t('follow.message')"
                   variant="secondary"
                   :loading="startingConversation"
+                  :disabled="!canMessage"
+                  :title="canMessage ? undefined : t('follow.messageRequiresMutual')"
                   @click="startConversation"
                 />
                 <FollowButton :user-id="followStore.profile.id" :is-following="followStore.profile.is_following" />

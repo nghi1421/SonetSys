@@ -7,8 +7,11 @@ import AppShell from '@/shared/components/layout/AppShell.vue'
 import AppAlert from '@/shared/components/ui/AppAlert.vue'
 import AppButton from '@/shared/components/ui/AppButton.vue'
 import { useRelativeTime } from '@/shared/composables/useRelativeTime'
+import { usePollingFallback } from '@/shared/composables/usePollingFallback'
 import { useAuthStore } from '@/modules/auth/store/authStore'
 import { useChatStore } from '../store/chatStore'
+
+const MESSAGE_POLL_INTERVAL_MS = 5000
 
 const route = useRoute()
 const chatStore = useChatStore()
@@ -71,6 +74,7 @@ function loadOlder(): void {
 }
 
 onMounted(load)
+usePollingFallback(() => chatStore.syncLatestMessages(conversationId.value), MESSAGE_POLL_INTERVAL_MS)
 watch(conversationId, load)
 // Only auto-scroll when a message is appended at the end (new send/push),
 // never when older messages are prepended by the "load older" button.

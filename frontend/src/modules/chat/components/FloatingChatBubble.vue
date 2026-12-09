@@ -3,7 +3,10 @@ import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { MessageCircle } from '@lucide/vue'
+import { usePollingFallback } from '@/shared/composables/usePollingFallback'
 import { useChatStore } from '../store/chatStore'
+
+const UNREAD_POLL_INTERVAL_MS = 30000
 
 const chatStore = useChatStore()
 const route = useRoute()
@@ -18,6 +21,8 @@ const isOnMessagesRoute = computed(() => route.name === 'messages' || route.name
 onMounted(() => {
   chatStore.fetchUnreadCount()
 })
+
+usePollingFallback(() => chatStore.fetchUnreadCount(), UNREAD_POLL_INTERVAL_MS)
 
 function goToMessages(): void {
   router.push({ name: 'messages' })
