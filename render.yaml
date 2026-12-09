@@ -18,6 +18,10 @@ services:
         value: "false"
       - key: APP_KEY
         sync: false
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: ADMIN_PASSWORD
+        generateValue: true
       - key: DB_CONNECTION
         value: pgsql
       - key: DB_URL
@@ -50,6 +54,10 @@ services:
     buildCommand: npm ci && npm run build-only
     staticPublishPath: dist
     autoDeploy: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
     envVars:
       - key: VITE_API_BASE_URL
         sync: false
