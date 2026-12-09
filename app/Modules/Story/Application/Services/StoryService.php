@@ -10,6 +10,7 @@ use App\Modules\Story\Application\Contracts\StoryRepositoryInterface;
 use App\Modules\Story\Application\DTOs\CreateStoryData;
 use App\Modules\Story\Domain\Models\Story;
 use App\Modules\Story\Domain\Models\StoryView;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -52,6 +53,8 @@ final class StoryService
 
     public function recordView(Story $story, int $viewerId): void
     {
+        $this->assertActive($story);
+
         if ($story->author_id === $viewerId) {
             return;
         }
@@ -64,6 +67,8 @@ final class StoryService
      */
     public function viewers(Story $story): Collection
     {
+        $this->assertActive($story);
+
         return $this->stories->viewersFor($story->id);
     }
 
@@ -88,5 +93,12 @@ final class StoryService
     public function expired(): Collection
     {
         return $this->stories->expired();
+    }
+
+    private function assertActive(Story $story): void
+    {
+        if ($story->isExpired()) {
+            throw (new ModelNotFoundException)->setModel(Story::class, [$story->id]);
+        }
     }
 }
