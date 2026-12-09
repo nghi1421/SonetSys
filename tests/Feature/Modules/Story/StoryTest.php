@@ -166,4 +166,47 @@ final class StoryTest extends TestCase
 
         $this->getJson("/api/v1/stories/{$story->id}/viewers")->assertForbidden();
     }
+
+    public function test_viewing_an_expired_story_returns_not_found(): void
+    {
+        $story = $this->createStory(User::factory()->create(), ['expires_at' => now()->subMinute()]);
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->postJson("/api/v1/stories/{$story->id}/view")->assertNotFound();
+        $this->assertDatabaseCount('story_views', 0);
+    }
+
+    public function test_listing_viewers_of_an_expired_story_returns_not_found(): void
+    {
+        $author = User::factory()->create();
+        $story = $this->createStory($author, ['expires_at' => now()->subMinute()]);
+        Sanctum::actingAs($author);
+
+        $this->getJson("/api/v1/stories/{$story->id}/viewers")->assertNotFound();
+    }
+
+    public function test_a_story_disappears_from_the_feed_one_day_after_posting(): void
+    {
+        $author = User::factory()->create();
+        $story = $this->createStory($author);
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->travel(23)->hours();
+        $this->getJson('/api/v1/stories')->assertOk()->assertJsonFragment(['id' => $story->id]);
+
+        $this->travel(2)->hours();
+        $this->getJson('/api/v1/stories')->assertOk()->assertJsonMissing(['id' => $story->id]);
+    }
+
+    public function test_expire_command_deletes_only_expired_stories(): void
+    {
+        $author = User::factory()->create();
+        $expired = $this->createStory($author, ['expires_at' => now()->subMinute()]);
+        $active = $this->createStory($author);
+
+        $this->artisan('stories:expire')->assertSuccessful();
+
+        $this->assertDatabaseMissing('stories', ['id' => $expired->id]);
+        $this->assertDatabaseHas('stories', ['id' => $active->id]);
+    }
 }
