@@ -7,6 +7,7 @@ import ConfirmDialog from '@/shared/components/ui/ConfirmDialog.vue'
 import SongBadge from '@/modules/songs/components/SongBadge.vue'
 import { useStoryStore } from '../store/storyStore'
 import StoryViewersList from './StoryViewersList.vue'
+import UserLink from '@/shared/components/ui/UserLink.vue'
 
 const IMAGE_DURATION_MS = 5000
 const PROGRESS_TICK_MS = 50
@@ -256,9 +257,9 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="absolute inset-x-0 top-6 z-10 flex items-center justify-between px-4">
-        <span class="text-xs font-bold text-white drop-shadow">
+        <UserLink :user-id="activeGroup.author.id" class="text-xs font-bold text-white drop-shadow hover:text-white" @click="close">
           {{ activeGroup.author.name }}
-        </span>
+        </UserLink>
         <div class="flex items-center gap-2">
           <button
             v-if="canDelete"

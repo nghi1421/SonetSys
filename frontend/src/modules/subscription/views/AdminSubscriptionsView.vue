@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import axios from 'axios'
 import { useSubscriptionStore } from '../store/subscriptionStore'
 import type { AdminUserSubscription } from '../types'
+import UserLink from '@/shared/components/ui/UserLink.vue'
 
 const subscriptionStore = useSubscriptionStore()
 const { t } = useI18n()
@@ -97,7 +98,7 @@ function extractError(err: unknown, fallback: string): string {
             class="transition-colors duration-150 hover:bg-slate-50"
           >
             <td class="px-4 py-3 font-medium text-slate-900">
-              {{ subscription.user.name }}
+              <UserLink :user-id="subscription.user.id">{{ subscription.user.name }}</UserLink>
               <div class="text-xs text-slate-400">{{ subscription.user.email }}</div>
             </td>
             <td class="px-4 py-3 text-slate-600">{{ subscription.plan }}</td>

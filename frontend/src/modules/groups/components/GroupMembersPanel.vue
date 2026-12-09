@@ -6,6 +6,7 @@ import AppAlert from '@/shared/components/ui/AppAlert.vue'
 import { useAuthStore } from '@/modules/auth/store/authStore'
 import { useGroupStore } from '../store/groupStore'
 import type { Group, GroupMember } from '../types'
+import UserLink from '@/shared/components/ui/UserLink.vue'
 
 const props = defineProps<{ group: Group; isOwner: boolean; isManager: boolean }>()
 
@@ -80,7 +81,7 @@ function canRemove(member: GroupMember): boolean {
 
       <ul v-else class="mt-4 divide-y divide-cyber-border">
         <li v-for="member in groupStore.requests" :key="member.id" class="flex items-center justify-between gap-3 py-3">
-          <p class="truncate text-xs font-bold text-cyber-text">{{ member.user.name }}</p>
+          <UserLink :user-id="member.user.id" class="truncate text-xs font-bold text-cyber-text">{{ member.user.name }}</UserLink>
           <div class="flex shrink-0 items-center gap-1">
             <button
               type="button"
@@ -122,7 +123,7 @@ function canRemove(member: GroupMember): boolean {
       <ul v-else class="mt-4 divide-y divide-cyber-border">
         <li v-for="member in groupStore.members" :key="member.id" class="flex items-center justify-between gap-3 py-3">
           <div class="min-w-0">
-            <p class="truncate text-xs font-bold text-cyber-text">{{ member.user.name }}</p>
+            <UserLink :user-id="member.user.id" class="block truncate text-xs font-bold text-cyber-text">{{ member.user.name }}</UserLink>
  <p class="mt-0.5 text-xs text-cyber-muted">{{ member.role }}</p>
           </div>
 

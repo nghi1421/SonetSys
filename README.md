@@ -1,4 +1,8 @@
-# SonetSys
+<p align="center">
+  <img src="frontend/public/favicon.svg" width="96" height="96" alt="SonetSys logo">
+</p>
+
+<h1 align="center">SonetSys</h1>
 
 [![CI / Deploy](https://github.com/nghi1421/SonetSys/actions/workflows/ci-deploy.yml/badge.svg?branch=main)](https://github.com/nghi1421/SonetSys/actions/workflows/ci-deploy.yml)
 ![PHP 8.2](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)

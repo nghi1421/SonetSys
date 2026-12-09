@@ -9,6 +9,7 @@ import AppButton from '@/shared/components/ui/AppButton.vue'
 import { useRelativeTime } from '@/shared/composables/useRelativeTime'
 import { useAuthStore } from '@/modules/auth/store/authStore'
 import { useChatStore } from '../store/chatStore'
+import UserLink from '@/shared/components/ui/UserLink.vue'
 
 const route = useRoute()
 const chatStore = useChatStore()
@@ -96,7 +97,7 @@ onBeforeUnmount(() => {
         >
           <ArrowLeft class="h-4 w-4" />
         </router-link>
-        <template v-if="conversation">
+        <UserLink v-if="conversation" :user-id="conversation.other_participant.id" class="flex items-center gap-3">
           <img
             v-if="conversation.other_participant.avatar_url"
             :src="conversation.other_participant.avatar_url"
@@ -110,7 +111,7 @@ onBeforeUnmount(() => {
             {{ initialOf(conversation.other_participant.name) }}
           </span>
           <p class="text-xs font-bold text-cyber-text">{{ conversation.other_participant.name }}</p>
-        </template>
+        </UserLink>
       </div>
 
       <AppAlert v-if="error" class="mt-4">{{ error }}</AppAlert>
