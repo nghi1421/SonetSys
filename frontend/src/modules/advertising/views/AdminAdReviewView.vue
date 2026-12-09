@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import axios from 'axios'
 import { useAdStore } from '../store/adStore'
 import type { AdminAdCampaign } from '../types'
+import UserLink from '@/shared/components/ui/UserLink.vue'
 
 const adStore = useAdStore()
 const { t } = useI18n()
@@ -127,7 +128,7 @@ function extractError(err: unknown, fallback: string): string {
             class="transition-colors duration-150 hover:bg-slate-50"
           >
             <td class="px-4 py-3 font-medium text-slate-900">
-              {{ campaign.advertiser.name }}
+              <UserLink :user-id="campaign.advertiser.id">{{ campaign.advertiser.name }}</UserLink>
               <div class="text-xs text-slate-400">{{ campaign.advertiser.email }}</div>
             </td>
             <td class="px-4 py-3 text-slate-600">{{ postExcerpt(campaign) }}</td>

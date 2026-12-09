@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import { Hash, Inbox, Search, User, Users } from '@lucide/vue'
 import AppShell from '@/shared/components/layout/AppShell.vue'
 import { useSearchStore } from '../store/searchStore'
+import UserLink from '@/shared/components/ui/UserLink.vue'
 
 const SEARCH_DEBOUNCE_MS = 400
 const MIN_QUERY_LENGTH = 2
@@ -152,15 +153,19 @@ onBeforeUnmount(() => {
           </section>
 
           <section v-if="searchStore.results.posts.length" class="space-y-2">
-            <router-link
+            <article
               v-for="post in searchStore.results.posts"
               :key="`post-${post.id}`"
-              :to="{ name: 'post-detail', params: { id: post.id } }"
-              class="block rounded-hud border border-cyber-border bg-cyber-glass p-3 backdrop-blur-md transition-all duration-300 hover:border-cyber-neon-cyan/50 hover:shadow-cyan-glow"
+              class="relative rounded-hud border border-cyber-border bg-cyber-glass p-3 backdrop-blur-md transition-all duration-300 hover:border-cyber-neon-cyan/50 hover:shadow-cyan-glow"
             >
-              <p class="text-xs text-cyber-muted">{{ post.author.name }}</p>
-              <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-cyber-text/90">{{ post.body }}</p>
-            </router-link>
+              <UserLink :user-id="post.author.id" class="relative z-10 text-xs text-cyber-muted">{{ post.author.name }}</UserLink>
+              <router-link
+                :to="{ name: 'post-detail', params: { id: post.id } }"
+                class="mt-1 line-clamp-2 text-xs leading-relaxed text-cyber-text/90 after:absolute after:inset-0 after:rounded-hud focus:outline-none"
+              >
+                {{ post.body }}
+              </router-link>
+            </article>
           </section>
 
           <p

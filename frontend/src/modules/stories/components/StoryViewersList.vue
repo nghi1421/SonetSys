@@ -4,6 +4,7 @@ import { X } from '@lucide/vue'
 import AppModal from '@/shared/components/ui/AppModal.vue'
 import { useRelativeTime } from '@/shared/composables/useRelativeTime'
 import type { StoryViewer } from '../types'
+import UserLink from '@/shared/components/ui/UserLink.vue'
 
 defineProps<{ open: boolean; viewers: StoryViewer[] }>()
 const emit = defineEmits<{ close: [] }>()
@@ -38,7 +39,7 @@ const { t } = useI18n()
 
     <ul v-else class="mt-3 space-y-3">
       <li v-for="(entry, index) in viewers" :key="index" class="flex items-center justify-between">
- <span class="text-xs text-cyber-text">{{ entry.viewer.name }}</span>
+ <UserLink :user-id="entry.viewer.id" class="text-xs text-cyber-text">{{ entry.viewer.name }}</UserLink>
  <span class="text-xs text-cyber-muted">
           {{ useRelativeTime(entry.viewed_at) }}
         </span>

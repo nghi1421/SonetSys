@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import axios from 'axios'
 import { useWalletStore } from '../store/walletStore'
 import type { AdminWallet } from '../types'
+import UserLink from '@/shared/components/ui/UserLink.vue'
 
 const walletStore = useWalletStore()
 const { t } = useI18n()
@@ -104,7 +105,9 @@ async function submitTopUp(): Promise<void> {
         </tbody>
         <tbody v-else class="divide-y divide-slate-100">
           <tr v-for="wallet in walletStore.adminWallets" :key="wallet.user_id" class="transition-colors duration-150 hover:bg-slate-50">
-            <td class="px-4 py-3 font-medium text-slate-900">{{ wallet.user.name }}</td>
+            <td class="px-4 py-3 font-medium text-slate-900">
+              <UserLink :user-id="wallet.user_id">{{ wallet.user.name }}</UserLink>
+            </td>
             <td class="px-4 py-3 text-slate-500">{{ wallet.user.email }}</td>
             <td class="px-4 py-3 tabular-nums text-slate-900">{{ wallet.balance }}</td>
             <td class="px-4 py-3">
