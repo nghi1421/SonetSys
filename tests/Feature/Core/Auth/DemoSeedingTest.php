@@ -10,6 +10,10 @@ use Database\Seeders\AdminUserSeeder;
 use Database\Seeders\DemoDataSeeder;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
+use App\Modules\Chat\Application\Services\ChatService;
+use App\Modules\Follow\Application\Services\FollowService;
+use Database\Seeders\Support\DemoChatStep;
+use Database\Seeders\Support\DemoSocialGraphStep;
 use Database\Seeders\Support\DemoUserStep;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -84,6 +88,24 @@ final class DemoSeedingTest extends TestCase
         $this->app->make(DemoDataSeeder::class)->run();
 
         $this->assertSame($before, User::query()->count());
+    }
+
+    public function test_the_demo_user_has_mutual_friends_and_unread_conversations(): void
+    {
+        $users = (new DemoUserStep)->run();
+        $pairs = $this->app->make(DemoSocialGraphStep::class)->run($users);
+        $this->app->make(DemoChatStep::class)->run($pairs);
+
+        $demoId = User::query()->where('email', config('demo.user.email'))->value('id');
+        $follows = $this->app->make(FollowService::class);
+        $mutualFriends = $users->pluck('id')->filter(
+            fn (int $id) => $id !== $demoId && $follows->isMutual($demoId, $id),
+        );
+        $chat = $this->app->make(ChatService::class);
+
+        $this->assertGreaterThanOrEqual(DemoSocialGraphStep::DEMO_FRIEND_COUNT, $mutualFriends->count());
+        $this->assertGreaterThanOrEqual(DemoChatStep::DEMO_CONVERSATIONS, $chat->listConversations($demoId)->count());
+        $this->assertGreaterThan(0, $chat->unreadCount($demoId));
     }
 
     private function admin(): User
