@@ -1,11 +1,76 @@
 # SonetSys
 
-A self-hostable community platform — social feed, groups, chat, stories, and a wallet —
+[![CI / Deploy](https://github.com/nghi1421/SonetSys/actions/workflows/ci-deploy.yml/badge.svg?branch=main)](https://github.com/nghi1421/SonetSys/actions/workflows/ci-deploy.yml)
+![PHP 8.2](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
+![Laravel 12](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
+![Vue 3](https://img.shields.io/badge/Vue-3-4FC08D?logo=vuedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+A self-hostable community platform — social feed, groups, chat, stories, reels, and a wallet —
 built as a **modular monolith** on Laravel 12 with a decoupled Vue 3 + TypeScript SPA.
 
-The point of this repo is the architecture: fourteen feature modules that stay genuinely
-independent, talking to each other only through published contracts, so a module can be read,
-tested, or removed on its own.
+![SonetSys feed](docs/screenshots/feed.png)
+
+---
+
+## At a glance
+
+| | |
+|---|---|
+| **What it is** | A full social network: feed, reactions, comments, mentions and hashtags, groups, stories, reels with music, real-time chat and notifications, wallet, subscriptions, ads, and an admin panel |
+| **Backend** | 14 independent feature modules over a shared core, Service Layer + Repository pattern, 21 cross-module contracts |
+| **Frontend** | Vue 3 SPA in strict TypeScript, light and dark themes, mobile-first responsive layout |
+| **Quality** | 257 feature tests (1,000+ assertions), `vue-tsc` type-check and ESLint in CI on every push |
+| **Delivery** | Git Flow with Conventional Commits, PR-based history, Docker image and Render blueprint for one-click deploy |
+
+### Engineering highlights
+
+- **Module boundaries that hold.** Modules talk only through interfaces declared by the consumer
+  and bound by the owner — Feed never imports Group, yet knows whether a user may post into one.
+- **Event-driven notifications.** Feed and Follow have zero references to the Notification module;
+  it subscribes to their domain events instead.
+- **Real-time where it matters.** Chat messages and notifications broadcast over private Pusher
+  channels via Laravel Echo.
+- **Caching that degrades gracefully.** Tag-based invalidation on Redis, plain TTL fallback on any
+  other store — no runtime errors when Redis is absent.
+- **Security by default.** Sanctum bearer tokens, 3 roles × 15 granular permissions as backed enums,
+  separate rate-limit buckets for login and password reset.
+- **Runtime-switchable storage.** Local disk or S3, chosen from the admin panel, not at deploy time.
+
+---
+
+## Screenshots
+
+| Feed | Feed — dark mode |
+|---|---|
+| ![Feed](docs/screenshots/feed.png) | ![Feed in dark mode](docs/screenshots/feed-dark.png) |
+
+| User profile | Reels viewer |
+|---|---|
+| ![User profile with follow state and post timeline](docs/screenshots/profile.png) | ![Full-screen reels viewer with song attribution](docs/screenshots/reels.png) |
+
+| Group directory | Group detail |
+|---|---|
+| ![Group directory with public and private badges](docs/screenshots/groups.png) | ![Group detail with posts and members tabs](docs/screenshots/group-detail.png) |
+
+| Admin dashboard | Admin users |
+|---|---|
+| ![Admin dashboard with KPI grid](docs/screenshots/admin-dashboard.png) | ![Admin users table with role and status controls](docs/screenshots/admin-users.png) |
+
+| Mobile feed | Mobile groups | Mobile profile |
+|---|---|---|
+| ![Mobile feed](docs/screenshots/mobile-feed.png) | ![Mobile group directory](docs/screenshots/mobile-groups.png) | ![Mobile profile](docs/screenshots/mobile-profile.png) |
+
+<details>
+<summary>More: login and admin media library</summary>
+
+![Login](docs/screenshots/login.png)
+
+![Admin media library](docs/screenshots/admin-media.png)
+
+</details>
 
 ---
 
@@ -147,6 +212,8 @@ npm install
 npm run dev
 ```
 
+Demo login after seeding: `admin@sonetsys.test` / `password` (local only).
+
 Run the whole backend stack — server, queue worker, log tail, and Vite — with one command:
 
 ```bash
@@ -171,6 +238,16 @@ cd frontend
 npm run type-check            # vue-tsc --build
 npm run lint                  # oxlint + eslint
 ```
+
+CI (`.github/workflows/ci-deploy.yml`) runs both suites on every push and pull request to
+`main` and `develop`; a push to `main` that passes both triggers the Render deploy.
+
+---
+
+## Deployment
+
+`render.yaml` describes the whole stack as a Render Blueprint: managed PostgreSQL, the API as a
+Docker web service (migrations run on boot), and the SPA as a static site.
 
 ---
 
