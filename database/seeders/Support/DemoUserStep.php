@@ -18,9 +18,14 @@ final class DemoUserStep
      */
     public function run(): Collection
     {
+        $demo = User::factory()->create([
+            'name' => 'Demo User',
+            'email' => config('demo.user.email'),
+            'password' => config('demo.user.password'),
+        ]);
         $moderators = User::factory()->count(self::MODERATOR_COUNT)->moderator()->create();
         $regulars = User::factory()->count(self::REGULAR_COUNT)->create();
 
-        return $moderators->merge($regulars)->values();
+        return collect([$demo])->merge($moderators)->merge($regulars)->values();
     }
 }

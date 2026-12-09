@@ -65,6 +65,11 @@ function onSelect(candidate: MentionCandidate): void {
 }
 
 onBeforeUnmount(unbindReposition)
+function onQueryInput(event: Event): void {
+  const { query } = props.mention
+  query.value = (event.target as HTMLInputElement).value
+  props.mention.onSearchInput()
+}
 </script>
 
 <template>
@@ -93,11 +98,11 @@ onBeforeUnmount(unbindReposition)
         @click.stop
       >
         <input
-          v-model="mention.query.value"
+          :value="mention.query.value"
           type="text"
           :placeholder="t('feed.postComposer.mentionSearchPlaceholder')"
  class="block w-full rounded-hud border border-cyber-border bg-cyber-surface/60 px-3 py-1.5 text-xs text-cyber-text backdrop-blur-md transition-all duration-300 placeholder:text-cyber-muted focus:border-cyber-neon-cyan/50 focus:outline-none focus:ring-2 focus:ring-cyber-neon-indigo/40"
-          @input="mention.onSearchInput()"
+          @input="onQueryInput"
         />
 
         <ul v-if="mention.results.value.length" class="mt-2 max-h-48 space-y-1 overflow-y-auto">

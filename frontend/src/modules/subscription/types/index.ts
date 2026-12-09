@@ -1,4 +1,4 @@
-export type SubscriptionPlanId = 'basic' | 'pro'
+export type SubscriptionPlanId = 'free' | 'basic' | 'pro'
 export type SubscriptionStatus = 'active' | 'expired'
 
 export interface SubscriptionPlan {

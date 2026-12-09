@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Core\Auth\Domain\Enums\RoleSlug;
-use App\Core\Auth\Domain\Enums\UserStatus;
-use App\Core\Auth\Domain\Models\Role;
-use App\Core\Auth\Domain\Models\User;
 use App\Modules\Feed\Application\Services\ReactionTypeService;
 use App\Modules\Menu\Application\Services\MenuService;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -22,17 +18,7 @@ final class DatabaseSeeder extends Seeder
         $this->call(PermissionSeeder::class);
         $this->call(RoleSeeder::class);
 
-        $adminRole = Role::query()->where('slug', RoleSlug::Admin->value)->firstOrFail();
-
-        if (! User::query()->where('email', 'admin@sonetsys.test')->exists()) {
-            User::query()->create([
-                'role_id' => $adminRole->id,
-                'name' => 'Admin',
-                'email' => 'admin@sonetsys.test',
-                'password' => 'password',
-                'status' => UserStatus::Active,
-            ]);
-        }
+        $this->call(AdminUserSeeder::class);
 
         app(MenuService::class)->seedDefaults();
         app(ReactionTypeService::class)->seedDefaults();

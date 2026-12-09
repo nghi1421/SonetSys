@@ -15,6 +15,7 @@ use Database\Seeders\Support\DemoSocialGraphStep;
 use Database\Seeders\Support\DemoSongStep;
 use Database\Seeders\Support\DemoStoryStep;
 use Database\Seeders\Support\DemoUserStep;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 /**
@@ -24,14 +25,16 @@ use Illuminate\Database\Seeder;
  * real Application Services — so hashtags, mentions, counters, and
  * notifications come from actual business logic, not hand-faked rows.
  *
- * Never runs outside local/testing — this is demo fixture data, not
- * something that belongs in a production database.
+ * Never runs outside local/testing unless SEED_DEMO_DATA is enabled, as it
+ * is on the public demo deployment.
  */
 final class DemoDataSeeder extends Seeder
 {
+    use WithoutModelEvents;
+
     public function run(): void
     {
-        if (! app()->environment(['local', 'testing'])) {
+        if (! app()->environment(['local', 'testing']) && ! config('demo.seed')) {
             return;
         }
 

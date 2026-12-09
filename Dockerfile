@@ -20,10 +20,4 @@ RUN composer dump-autoload --optimize
 
 EXPOSE 10000
 
-CMD export APP_URL="${APP_URL:-${RENDER_EXTERNAL_URL:-http://localhost}}" \
-    && php artisan storage:link \
-    && php artisan migrate --force \
-    && php artisan db:seed --force \
-    && php artisan config:cache \
-    && php artisan route:cache \
-    && php artisan serve --host 0.0.0.0 --port "${PORT:-10000}"
+CMD ["sh", "docker/start.sh"]
