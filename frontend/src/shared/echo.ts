@@ -80,6 +80,10 @@ export function connectEcho(userId: number): void {
   }
 }
 
+export function isRealtimeConnected(): boolean {
+  return echo !== null
+}
+
 export function disconnectEcho(): void {
   echo?.disconnect()
   echo = null

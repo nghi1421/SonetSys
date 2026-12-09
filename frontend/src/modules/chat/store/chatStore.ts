@@ -80,6 +80,20 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
+  async function syncLatestMessages(conversationId: number): Promise<void> {
+    const response = await chatApi.fetchMessages(conversationId, null)
+    const existing = messagesByConversation.value[conversationId] ?? []
+    const knownIds = new Set(existing.map((message) => message.id))
+    const incoming = (response.data ?? []).filter((message) => !knownIds.has(message.id))
+    if (incoming.length === 0) return
+
+    messagesByConversation.value = {
+      ...messagesByConversation.value,
+      [conversationId]: [...existing, ...incoming],
+    }
+    markConversationRead(conversationId)
+  }
+
   async function fetchMoreMessages(conversationId: number): Promise<void> {
     const cursor = nextCursorByConversation.value[conversationId]
     if (!cursor || messagesLoadingMore.value) return
@@ -140,6 +154,7 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   return {
+    syncLatestMessages,
     conversations,
     conversationsLoading,
     unreadCount,
