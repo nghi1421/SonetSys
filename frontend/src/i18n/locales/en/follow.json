@@ -2,6 +2,7 @@
   "follow": "Follow",
   "unfollow": "Unfollow",
   "message": "Message",
+  "messageRequiresMutual": "Follow each other to start a conversation.",
   "followers": "Followers",
   "following": "Following",
   "followersTitle": "Followers",
