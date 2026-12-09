@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, MessageCircle } from '@lucide/vue'
+import { ArrowLeft, MessageCircle, SendHorizontal } from '@lucide/vue'
 import AppShell from '@/shared/components/layout/AppShell.vue'
 import AppAlert from '@/shared/components/ui/AppAlert.vue'
 import AppButton from '@/shared/components/ui/AppButton.vue'
@@ -32,6 +32,30 @@ function initialOf(name: string): string {
 
 function isOwnMessage(senderId: number): boolean {
   return senderId === authStore.user?.id
+}
+
+const threadItems = computed(() =>
+  messages.value.map((message, index) => {
+    const previous = messages.value[index - 1]
+    const next = messages.value[index + 1]
+    return {
+      message,
+      isOwn: isOwnMessage(message.sender_id),
+      isGroupStart: previous?.sender_id !== message.sender_id,
+      isGroupEnd: next?.sender_id !== message.sender_id,
+    }
+  }),
+)
+
+function bubbleClass(isOwn: boolean, isGroupEnd: boolean): string {
+  if (isOwn) {
+    return isGroupEnd
+      ? 'rounded-2xl rounded-br-md bg-cyber-neon-indigo text-white'
+      : 'rounded-2xl bg-cyber-neon-indigo text-white'
+  }
+  return isGroupEnd
+    ? 'rounded-2xl rounded-bl-md bg-cyber-bg text-cyber-text'
+    : 'rounded-2xl bg-cyber-bg text-cyber-text'
 }
 
 async function scrollToBottom(): Promise<void> {
@@ -87,11 +111,13 @@ onBeforeUnmount(() => {
 
 <template>
   <AppShell>
-    <div class="mx-auto flex h-[calc(100vh-7rem)] max-w-3xl flex-col">
-      <div class="flex items-center gap-3 border-b border-cyber-border pb-4">
+    <section
+      class="mx-auto flex h-[calc(100vh-7rem)] max-w-3xl flex-col overflow-hidden rounded-hud border border-cyber-border bg-cyber-surface shadow-sm"
+    >
+      <header class="flex items-center gap-3 border-b border-cyber-border px-4 py-3">
         <router-link
           :to="{ name: 'messages' }"
-          class="rounded-full p-2 text-cyber-muted transition-all duration-300 hover:text-cyber-neon-cyan"
+          class="rounded-full p-2 text-cyber-muted transition-all duration-300 hover:bg-cyber-bg hover:text-cyber-neon-indigo focus:outline-none focus:ring-2 focus:ring-cyber-neon-indigo/60 focus:ring-offset-2 focus:ring-offset-cyber-surface"
           :aria-label="t('chat.conversationView.back')"
         >
           <ArrowLeft class="h-4 w-4" />
@@ -101,31 +127,34 @@ onBeforeUnmount(() => {
             v-if="conversation.other_participant.avatar_url"
             :src="conversation.other_participant.avatar_url"
             :alt="conversation.other_participant.name"
-            class="h-8 w-8 rounded-full object-cover"
+            class="h-10 w-10 rounded-full object-cover"
           />
           <span
             v-else
- class="flex h-8 w-8 items-center justify-center rounded-full border border-cyber-border bg-cyber-surface text-xs font-bold text-cyber-text"
+            class="flex h-10 w-10 items-center justify-center rounded-full border border-cyber-border bg-cyber-surface text-sm font-bold text-cyber-text"
           >
             {{ initialOf(conversation.other_participant.name) }}
           </span>
-          <p class="text-xs font-bold text-cyber-text">{{ conversation.other_participant.name }}</p>
+          <p class="truncate text-sm font-bold text-cyber-text">{{ conversation.other_participant.name }}</p>
         </template>
-      </div>
+        <div v-else class="flex animate-pulse items-center gap-3">
+          <div class="h-10 w-10 rounded-full bg-cyber-border" />
+          <div class="h-3 w-32 rounded-full bg-cyber-border" />
+        </div>
+      </header>
 
-      <AppAlert v-if="error" class="mt-4">{{ error }}</AppAlert>
-
-      <div ref="scrollContainer" class="flex-1 space-y-3 overflow-y-auto py-4">
+      <div ref="scrollContainer" class="flex-1 overflow-y-auto px-4 py-4">
         <div v-if="chatStore.messagesLoading" class="space-y-3">
           <div
-            v-for="i in 3"
+            v-for="i in 4"
             :key="i"
-            class="h-10 w-2/3 animate-pulse rounded-hud border border-cyber-border bg-cyber-surface/60 backdrop-blur-md"
+            class="h-9 animate-pulse rounded-2xl bg-cyber-bg"
+            :class="i % 2 === 0 ? 'ml-auto w-1/2' : 'mr-auto w-2/3'"
           />
         </div>
 
         <template v-else>
-          <div v-if="nextCursor" class="flex justify-center pb-2">
+          <div v-if="nextCursor" class="flex justify-center pb-4">
             <AppButton
               :label="t('chat.conversationView.loadOlder')"
               variant="secondary"
@@ -134,43 +163,76 @@ onBeforeUnmount(() => {
             />
           </div>
 
-          <div v-if="messages.length === 0" class="flex flex-col items-center py-16 text-center">
-            <MessageCircle class="h-8 w-8 text-cyber-muted" />
-            <p class="mt-4 text-xs font-bold text-cyber-text">{{ t('chat.conversationView.emptyTitle') }}</p>
- <p class="mt-1 text-xs text-cyber-muted">{{ t('chat.conversationView.emptyDescription') }}</p>
+          <div v-if="messages.length === 0" class="flex h-full flex-col items-center justify-center text-center">
+            <span class="flex h-14 w-14 items-center justify-center rounded-full bg-cyber-neon-indigo/10">
+              <MessageCircle class="h-6 w-6 text-cyber-neon-indigo" />
+            </span>
+            <p class="mt-4 text-sm font-bold text-cyber-text">{{ t('chat.conversationView.emptyTitle') }}</p>
+            <p class="mt-1 text-xs text-cyber-muted">{{ t('chat.conversationView.emptyDescription') }}</p>
           </div>
 
           <div
-            v-for="message in messages"
-            :key="message.id"
-            class="max-w-[75%] rounded-hud border px-3 py-2 backdrop-blur-md"
-            :class="
-              isOwnMessage(message.sender_id)
-                ? 'ml-auto border-cyber-neon-cyan/30 bg-gradient-to-r from-cyber-neon-cyan/10 to-cyber-neon-indigo/10'
-                : 'mr-auto border-cyber-border bg-cyber-glass'
-            "
+            v-for="item in threadItems"
+            :key="item.message.id"
+            :class="item.isGroupStart ? 'mt-4 first:mt-0' : 'mt-1'"
           >
- <p class="whitespace-pre-wrap break-words text-xs text-cyber-text">{{ message.body }}</p>
- <p class="mt-1 text-xs text-cyber-muted">
-              {{ useRelativeTime(message.created_at) }}
+            <div class="flex items-end gap-2" :class="item.isOwn ? 'justify-end' : 'justify-start'">
+              <template v-if="!item.isOwn && conversation">
+                <template v-if="item.isGroupEnd">
+                  <img
+                    v-if="conversation.other_participant.avatar_url"
+                    :src="conversation.other_participant.avatar_url"
+                    :alt="conversation.other_participant.name"
+                    class="h-7 w-7 shrink-0 rounded-full object-cover"
+                  />
+                  <span
+                    v-else
+                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-cyber-border bg-cyber-surface text-xs font-bold text-cyber-text"
+                  >
+                    {{ initialOf(conversation.other_participant.name) }}
+                  </span>
+                </template>
+                <span v-else class="w-7 shrink-0" />
+              </template>
+
+              <p
+                class="max-w-[75%] whitespace-pre-wrap break-words px-4 py-2 text-sm"
+                :class="bubbleClass(item.isOwn, item.isGroupEnd)"
+              >
+                {{ item.message.body }}
+              </p>
+            </div>
+            <p
+              v-if="item.isGroupEnd"
+              class="mt-1 px-1 text-xs text-cyber-muted"
+              :class="item.isOwn ? 'text-right' : 'pl-10'"
+            >
+              {{ useRelativeTime(item.message.created_at) }}
             </p>
           </div>
         </template>
       </div>
 
-      <form
-        class="flex items-end gap-2 rounded-hud border border-cyber-border bg-cyber-glass p-3 backdrop-blur-md transition-all duration-300 hover:border-cyber-neon-cyan/30"
-        @submit.prevent="handleSend"
-      >
+      <AppAlert v-if="error" class="mx-4 mb-2">{{ error }}</AppAlert>
+
+      <form class="flex items-end gap-2 border-t border-cyber-border px-4 py-3" @submit.prevent="handleSend">
         <textarea
           v-model="body"
           rows="1"
           :placeholder="t('chat.conversationView.placeholder')"
- class="block w-full resize-none rounded-hud border border-cyber-border bg-cyber-surface/60 px-3 py-2 text-xs text-cyber-text backdrop-blur-md transition-all duration-300 placeholder:text-cyber-muted focus:border-cyber-neon-cyan/50 focus:outline-none focus:ring-2 focus:ring-cyber-neon-indigo/40"
+          class="block max-h-32 min-h-10 w-full resize-none rounded-3xl border border-transparent bg-cyber-bg px-4 py-2 text-sm text-cyber-text transition-all duration-300 placeholder:text-cyber-muted focus:border-cyber-neon-indigo/40 focus:outline-none focus:ring-2 focus:ring-cyber-neon-indigo/30"
           @keydown.enter.exact.prevent="handleSend"
         />
-        <AppButton type="submit" :label="t('chat.conversationView.send')" :loading="sending" :disabled="!body.trim()" />
+        <button
+          type="submit"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cyber-neon-indigo text-white transition-all duration-300 hover:shadow-cyan-glow focus:outline-none focus:ring-2 focus:ring-cyber-neon-indigo/60 focus:ring-offset-2 focus:ring-offset-cyber-surface disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:shadow-none"
+          :disabled="!body.trim() || sending"
+          :aria-label="t('chat.conversationView.send')"
+        >
+          <span v-if="sending" class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+          <SendHorizontal v-else class="h-4 w-4" />
+        </button>
       </form>
-    </div>
+    </section>
   </AppShell>
 </template>
