@@ -39,7 +39,17 @@ async function bootstrap(): Promise<void> {
   // only after the user profile resolves avoids a race where a role-based
   // guard (requiresAdmin) runs before authStore.user is populated.
   app.use(router)
+  await router.isReady().catch(() => undefined)
   app.mount('#app')
+  hideSplash()
+}
+
+function hideSplash(): void {
+  const splash = document.getElementById('splash')
+  if (!splash) return
+
+  splash.classList.add('is-hidden')
+  splash.addEventListener('transitionend', () => splash.remove(), { once: true })
 }
 
 bootstrap()

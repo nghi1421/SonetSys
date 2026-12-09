@@ -29,6 +29,8 @@ const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 
+const MENU_SKELETON_WIDTHS = ['w-16', 'w-20', 'w-24', 'w-14', 'w-28'] as const
+
 const isAdmin = computed(() => authStore.user?.role.slug === 'admin')
 
 onMounted(() => {
@@ -101,12 +103,17 @@ async function onLogout(): Promise<void> {
     </RouterLink>
 
     <nav class="space-y-1">
-      <div v-if="menuStore.loading && menuStore.items.length === 0" class="space-y-2">
-        <div
-          v-for="i in 3"
-          :key="i"
-          class="h-8 animate-pulse rounded-hud border border-cyber-border bg-cyber-surface/60 backdrop-blur-md"
-        />
+      <div
+        v-if="menuStore.loading && menuStore.items.length === 0"
+        class="space-y-1"
+        role="status"
+        aria-live="polite"
+      >
+        <span class="sr-only">{{ t('common.loading') }}</span>
+        <div v-for="width in MENU_SKELETON_WIDTHS" :key="width" class="flex items-center gap-2.5 px-3 py-2" aria-hidden="true">
+          <span class="skeleton h-5 w-5 shrink-0 rounded-full" />
+          <span class="skeleton h-3 rounded-full" :class="width" />
+        </div>
       </div>
 
       <RouterLink
